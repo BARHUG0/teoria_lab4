@@ -1,48 +1,112 @@
-import { useState, useCallback } from "react";
+import Dagre from "@dagrejs/dagre";
+import { useCallback, useEffect } from "react";
 import {
   ReactFlow,
-  applyNodeChanges,
-  applyEdgeChanges,
-  addEdge,
+  ReactFlowProvider,
+  Panel,
+  Controls,
+  Background,
+  BackgroundVariant,
+  useNodesState,
+  useEdgesState,
+  useReactFlow,
 } from "@xyflow/react";
-import "@xyflow/react/dist/style.css";
 
-const initialNodes = [
-  { id: "n1", position: { x: 0, y: 0 }, data: { label: "Node 1" } },
-  { id: "n2", position: { x: 0, y: 100 }, data: { label: "Node 2" } },
-];
-const initialEdges = [{ id: "n1-n2", source: "n1", target: "n2" }];
+import { nodeTypes } from "./components/CircularNode.tsx";
 
-export default function App() {
-  const [nodes, setNodes] = useState(initialNodes);
-  const [edges, setEdges] = useState(initialEdges);
+import { initialNodes, initialEdges } from "./nodes-edges.js";
 
-  const onNodesChange = useCallback(
-    (changes) =>
-      setNodes((nodesSnapshot) => applyNodeChanges(changes, nodesSnapshot)),
-    [],
+const getLayoutedElements = (nodes, edges, options) => {
+  const dagreGraph = new Dagre.graphlib.Graph().setDefaultEdgeLabel(() => ({}));
+  dagreGraph.setGraph({ rankdir: options.direction });
+
+  edges.forEach((edge) => dagreGraph.setEdge(edge.source, edge.target));
+  nodes.forEach((node) =>
+    dagreGraph.setNode(node.id, {
+      width: node.measured?.width ?? 0,
+      height: node.measured?.height ?? 0,
+    }),
   );
-  const onEdgesChange = useCallback(
-    (changes) =>
-      setEdges((edgesSnapshot) => applyEdgeChanges(changes, edgesSnapshot)),
-    [],
-  );
-  const onConnect = useCallback(
-    (params) => setEdges((edgesSnapshot) => addEdge(params, edgesSnapshot)),
-    [],
+
+  Dagre.layout(dagreGraph);
+
+  return {
+    nodes: nodes.map((node) => {
+      const position = dagreGraph.node(node.id);
+      // We are shifting the dagre node position (anchor=center center) to the top left
+      // so it matches the React Flow node anchor point (top left).
+      const x = position.x - (node.measured?.width ?? 0) / 2;
+      const y = position.y - (node.measured?.height ?? 0) / 2;
+
+      return { ...node, position: { x, y } };
+    }),
+    edges,
+  };
+};
+
+const LayoutFlow = ({ initialNodes, initialEdges, direction, label }) => {
+  const { fitView } = useReactFlow();
+  const [nodes, setNodes, onNodesChange] = useNodesState(initialEdges);
+  const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
+
+  const onLayout = useCallback(
+    (direction) => {
+      const layouted = getLayoutedElements(nodes, edges, { direction });
+
+      setNodes([...layouted.nodes]);
+      setEdges([...layouted.edges]);
+
+      fitView();
+    },
+    [nodes, edges],
   );
 
   return (
-    <div className="w-screen h-screen flex justify-center items-center">
-      <div className="w-4/5 h-4/5  bg-red-500">
-        <ReactFlow
-          nodes={nodes}
-          edges={edges}
-          onNodesChange={onNodesChange}
-          onEdgesChange={onEdgesChange}
-          onConnect={onConnect}
-          fitView
-        />
+    <ReactFlow
+      nodes={nodes}
+      edges={edges}
+      nodeTypes={nodeTypes}
+      onNodesChange={onNodesChange}
+      onEdgesChange={onEdgesChange}
+      fitView
+    >
+      <Controls />
+      <Background variant={BackgroundVariant.Cross} />
+      <Panel position="top-left">
+        <button
+          className="bg-amber-500 p-2 ml-4"
+          onClick={() => onLayout(direction)}
+        >
+          Restart layout
+        </button>
+      </Panel>
+      <Panel position="top-center">{label}</Panel>
+    </ReactFlow>
+  );
+};
+
+export default function () {
+  return (
+    <div className="w-screen h-screen flex flex-col justify-center items-center gap-12">
+      <div className="w-3/5 h-3/5">
+        <ReactFlowProvider>
+          <LayoutFlow
+            initialEdges={initialEdges}
+            initialNodes={initialNodes}
+            direction="TB"
+            label="Expression Tree"
+          />
+        </ReactFlowProvider>
+      </div>
+      <div className="w-3/5 h-3/5">
+        <ReactFlowProvider>
+          <LayoutFlow
+            initialEdges={Array.from(initialEdges)}
+            initialNodes={Array.from(initialNodes)}
+            direction="LR"
+            label="Finite Non-Deterministic Automaton"
+          />
+        </ReactFlowProvider>
       </div>
     </div>
   );
