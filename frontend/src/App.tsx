@@ -1,5 +1,5 @@
 import Dagre from "@dagrejs/dagre";
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import {
   ReactFlow,
   ReactFlowProvider,
@@ -10,6 +10,7 @@ import {
   useNodesState,
   useEdgesState,
   useReactFlow,
+  useNodesInitialized,
 } from "@xyflow/react";
 
 import { nodeTypes } from "./components/CircularNode.tsx";
@@ -46,6 +47,7 @@ const getLayoutedElements = (nodes, edges, options) => {
 
 const LayoutFlow = ({ initialNodes, initialEdges, direction, label }) => {
   const { fitView } = useReactFlow();
+  const nodesInitialized = useNodesInitialized();
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
 
@@ -60,6 +62,12 @@ const LayoutFlow = ({ initialNodes, initialEdges, direction, label }) => {
     },
     [nodes, edges],
   );
+
+  useEffect(() => {
+    if (nodesInitialized) {
+      onLayout(direction);
+    }
+  }, [nodesInitialized]);
 
   return (
     <ReactFlow
@@ -87,26 +95,32 @@ const LayoutFlow = ({ initialNodes, initialEdges, direction, label }) => {
 
 export default function () {
   return (
-    <div className="w-screen h-screen flex flex-col justify-center items-center gap-12">
-      <div className="w-3/5 h-3/5">
-        <ReactFlowProvider>
-          <LayoutFlow
-            initialEdges={initialEdges}
-            initialNodes={initialNodes}
-            direction="TB"
-            label="Expression Tree"
-          />
-        </ReactFlowProvider>
+    <div className=" flex flex-col justify-center items-center">
+      <h1>Regular Expression</h1>
+      <p>Current Regular Expression</p>
+      <div className="w-screen h-screen">
+        <div className="w-3/5 h-3/5 mx-auto">
+          <ReactFlowProvider>
+            <LayoutFlow
+              initialEdges={initialEdges}
+              initialNodes={initialNodes}
+              direction="TB"
+              label="Expression Tree"
+            />
+          </ReactFlowProvider>
+        </div>
       </div>
-      <div className="w-3/5 h-3/5">
-        <ReactFlowProvider>
-          <LayoutFlow
-            initialEdges={Array.from(initialEdges)}
-            initialNodes={Array.from(initialNodes)}
-            direction="LR"
-            label="Finite Non-Deterministic Automaton"
-          />
-        </ReactFlowProvider>
+      <div className="w-screen h-screen bg-blue-800">
+        <div className="w-3/5 h-3/5 mx-auto ">
+          <ReactFlowProvider>
+            <LayoutFlow
+              initialEdges={Array.from(initialEdges)}
+              initialNodes={Array.from(initialNodes)}
+              direction="LR"
+              label="Finite Non-Deterministic Automaton"
+            />
+          </ReactFlowProvider>
+        </div>
       </div>
     </div>
   );
