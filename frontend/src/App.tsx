@@ -1,5 +1,5 @@
 import Dagre from "@dagrejs/dagre";
-import { useCallback, useEffect } from "react";
+import { useCallback } from "react";
 import {
   ReactFlow,
   ReactFlowProvider,
@@ -46,7 +46,7 @@ const getLayoutedElements = (nodes, edges, options) => {
 
 const LayoutFlow = ({ initialNodes, initialEdges, direction, label }) => {
   const { fitView } = useReactFlow();
-  const [nodes, setNodes, onNodesChange] = useNodesState(initialEdges);
+  const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
 
   const onLayout = useCallback(
