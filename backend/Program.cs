@@ -1,4 +1,5 @@
-﻿using teoria_lab4;
+﻿using System.Text.RegularExpressions;
+using teoria_lab4;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
@@ -26,10 +27,27 @@ if (app.Environment.IsDevelopment())
 
 app.MapGet("/", () => "Hello World!");
 
-app.MapGet("/test", () => WillThisWork());
+
+app.MapPost("/regex", (RegexRequestDTO regexRequest) => GetRegexTransformations(regexRequest));
 
 app.Run();
 
+
+RegexResponseDTO GetRegexTransformations(RegexRequestDTO regexRequest)
+{
+    string regex = regexRequest.Regex;
+    string formatted = ShuntingYard.FormatRegex(regex);
+    string postfix = ShuntingYard.InfixToPostfix(formatted);
+    string simplifiedPostfix = ShuntingYard.SimplifyPostfix(postfix);
+
+    return new RegexResponseDTO
+    {
+        Original = regex,
+        Formatted = formatted,
+        Postfix = postfix,
+        SimplifiedPostfix = simplifiedPostfix
+    };
+}
 
 
 string WillThisWork()
