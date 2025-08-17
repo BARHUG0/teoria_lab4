@@ -8,30 +8,65 @@ public enum ExpressionType
     OPERATOR,
 }
 
+public class ExpressionEdge
+{
+    public Guid Id { get; set; }
+    public ExpressionNode Source { get; set; }
+    public ExpressionNode Target { get; set; }
+
+    public ExpressionEdge(Guid id, ExpressionNode source, ExpressionNode target)
+    {
+        Id = id;
+        Source = source;
+        Target = target;
+    }
+
+    public EdgeDTO ToEdgeDTO()
+    {
+        return new EdgeDTO
+        {
+            Id = Id,
+            Source = Source.Id,
+            Target = Target.Id,
+        };
+    }
+}
+
 public class ExpressionNode
 {
     public ExpressionType Type { get; set; }
+    public Guid Id { get; set; }
     public char Value { get; set; }
     public ExpressionNode? LeftChild { get; set; }
     public ExpressionNode? RightChild { get; set; }
 
-    public ExpressionNode(ExpressionType type, char value)
+    public ExpressionNode(ExpressionType type, char value, Guid id)
     {
+        Id = id;
         Type = type;
         Value = value;
+    }
+
+    public NodeDTO ToNodeDTO()
+    {
+        return new NodeDTO
+        {
+            Id = Id,
+            Label = Value,
+        };
     }
 }
 
 public class ExpressionTree
 {
     public ExpressionNode Root { get; }
-    public List<char> Vertices { get; }
-    public List<(char, char)> Edges { get; }
+    public List<ExpressionNode> Nodes { get; }
+    public List<ExpressionEdge> Edges { get; }
 
     public ExpressionTree(ExpressionNode root)
     {
         Root = root;
-        Vertices = new();
+        Nodes = new();
         Edges = new();
         PostOrderTraversalFilling(root, null);
     }
@@ -49,9 +84,8 @@ public class ExpressionTree
         }
         if (parent is not null)
         {
-            Edges.Add((parent.Value, node.Value));
+            Edges.Add(new ExpressionEdge(Guid.NewGuid(), parent, node));
         }
-        Vertices.Add(node.Value);
-        Console.Write(node.Value);
+        Nodes.Add(node);
     }
 }

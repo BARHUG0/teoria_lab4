@@ -2,7 +2,7 @@ namespace teoria_lab4;
 
 public class EdgeDTO
 {
-    public string Id { get; set; }
-    public NodeDTO Source { get; set; }
-    public NodeDTO Target { get; set; }
+    public Guid Id { get; set; }
+    public Guid Source { get; set; }
+    public Guid Target { get; set; }
 }
