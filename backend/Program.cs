@@ -1,40 +1,77 @@
 ﻿using teoria_lab4;
 
-BalanceChecker checker = new();
+WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
-string[] lines = Utils.readFile("./ejercicio1.txt");
-
-
-foreach (string line in lines)
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddOpenApiDocument(config =>
 {
-    if (!string.IsNullOrWhiteSpace(line))
+    config.DocumentName = "Automaton API";
+    config.Title = "Automation API v1";
+    config.Version = "v1";
+});
+
+WebApplication app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseOpenApi();
+    app.UseSwaggerUi(config =>
     {
-        Console.ForegroundColor = ConsoleColor.Cyan;
-        Console.Write("Original:");
-        Console.WriteLine(line);
+        config.DocumentTitle = "Automaton API";
+        config.Path = "/swagger";
+        config.DocumentPath = "/swagger/{documentName}/swagger.json";
+        config.DocExpansion = "list";
+    });
+}
 
-        Console.ForegroundColor = ConsoleColor.Green;
-        Console.Write("Formated:");
-        Console.WriteLine(ShuntingYard.FormatRegex(line));
+app.MapGet("/", () => "Hello World!");
 
-        Console.ForegroundColor = ConsoleColor.Yellow;
-        string postfix = ShuntingYard.InfixToPostfix(line.Trim());
-        Console.Write("Postfix:");
-        Console.WriteLine(postfix);
+app.MapGet("/test", () => WillThisWork());
 
-        Console.ForegroundColor = ConsoleColor.Magenta;
-        Console.Write("Simplified Postfix:");
-        string simplifiedPostfix = ShuntingYard.SimplifyPostfix(postfix);
-        Console.WriteLine(simplifiedPostfix);
+app.Run();
 
 
-        Console.ForegroundColor = ConsoleColor.White;
-        Console.WriteLine("Building Tree");
-        BuildExpressionTree(simplifiedPostfix);
 
-        Console.WriteLine();
+string WillThisWork()
+{
+    string[] lines = Utils.readFile("./ejercicio1.txt");
 
+    foreach (string line in lines)
+    {
+        if (!string.IsNullOrWhiteSpace(line))
+        {
+            Console.ForegroundColor = ConsoleColor.Cyan;
+            Console.Write("Original:");
+            Console.WriteLine(line);
+
+            Console.ForegroundColor = ConsoleColor.Green;
+            Console.Write("Formated:");
+            Console.WriteLine(ShuntingYard.FormatRegex(line));
+
+            Console.ForegroundColor = ConsoleColor.Yellow;
+            string postfix = ShuntingYard.InfixToPostfix(line.Trim());
+            Console.Write("Postfix:");
+            Console.WriteLine(postfix);
+
+            Console.ForegroundColor = ConsoleColor.Magenta;
+            Console.Write("Simplified Postfix:");
+            string simplifiedPostfix = ShuntingYard.SimplifyPostfix(postfix);
+            Console.WriteLine(simplifiedPostfix);
+
+
+            Console.ForegroundColor = ConsoleColor.White;
+            Console.WriteLine("Building Tree");
+            BuildExpressionTree(simplifiedPostfix);
+
+            Console.WriteLine();
+
+            return simplifiedPostfix;
+
+        }
     }
+    return "Errro";
+
+
 }
 
 static void BuildExpressionTree(string simplifiedPostfix)
@@ -83,7 +120,5 @@ static void BuildExpressionTree(string simplifiedPostfix)
     {
         Console.WriteLine($"{parent} {node}");
     }
-
-
 }
 
