@@ -13,6 +13,8 @@ import {
   useNodesInitialized,
 } from "@xyflow/react";
 
+import { useRegexFetch } from "./hooks/useRegexFetch.ts";
+
 import { nodeTypes } from "./components/CircularNode.tsx";
 
 import { initialNodes, initialEdges } from "./nodes-edges.js";
@@ -94,10 +96,24 @@ const LayoutFlow = ({ initialNodes, initialEdges, direction, label }) => {
 };
 
 export default function () {
+  const regex = "(a|b*)";
+  const regexFetch = useRegexFetch(regex);
+
+  const regexTranformComponent = !regexFetch ? (
+    <p> Loading ...</p>
+  ) : (
+    <div>
+      <p>Original: {regexFetch.original}</p>
+      <p>Original: {regexFetch.formatted}</p>
+      <p>Original: {regexFetch.postfix}</p>
+      <p>Original: {regexFetch.simplifiedPostfix}</p>
+    </div>
+  );
+
   return (
     <div className=" flex flex-col justify-center items-center">
       <h1>Regular Expression</h1>
-      <p>Current Regular Expression</p>
+      {regexTranformComponent}
       <div className="w-screen h-screen">
         <div className="w-3/5 h-3/5 mx-auto">
           <ReactFlowProvider>

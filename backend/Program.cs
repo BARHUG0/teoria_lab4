@@ -2,6 +2,16 @@
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowViteDev", policy =>
+    {
+        policy.WithOrigins("http://localhost:3000", "http://127.0.0.1:3000")
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddOpenApiDocument(config =>
 {
@@ -11,6 +21,8 @@ builder.Services.AddOpenApiDocument(config =>
 });
 
 WebApplication app = builder.Build();
+
+app.UseCors("AllowViteDev");
 
 if (app.Environment.IsDevelopment())
 {
