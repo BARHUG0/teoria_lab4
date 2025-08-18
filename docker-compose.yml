@@ -1,0 +1,17 @@
+services:
+  frontend:
+    build: ./frontend/
+    ports:
+      - 3000:3000
+    networks:
+      - teoria-lab4
+  backend:
+    build: ./backend/
+    ports:
+      - 5073:5073
+    networks:
+      - teoria-lab4
+
+networks:
+  teoria-lab4:
+    name: teoria-lab4
