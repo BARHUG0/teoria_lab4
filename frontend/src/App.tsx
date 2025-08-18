@@ -1,5 +1,5 @@
 import Dagre from "@dagrejs/dagre";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   ReactFlow,
   ReactFlowProvider,
@@ -103,10 +103,17 @@ const LayoutFlow = ({
 };
 
 export default function () {
-  const regex = "(a?|b*)+";
-  const [regexResponse, setRegexResponse] = useRegexFetch(regex);
+  const [regex, setRegex] = useState("(a?|b*)+");
+  const regexResponse = useRegexFetch(regex);
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
+  const [inputValue, setInputValue] = useState("");
+
+  const handleInputButton = () => {
+    if (regex) {
+      setRegex(inputValue);
+    }
+  };
 
   useEffect(() => {
     if (regexResponse) {
@@ -148,6 +155,22 @@ export default function () {
 
   return (
     <div className=" flex flex-col justify-center items-center">
+      <div className="my-8 flex justify-center items-center gap-8">
+        <p>Ingresar expression regular</p>
+        <input
+          type="text"
+          value={inputValue}
+          onInput={(e) => setInputValue(e.target.value)}
+          placeholder="(a|b)*"
+          className="border-2 border-amber-300 rounded-xl p-2"
+        />
+        <button
+          className="rounded-xl border-2 border-purple-500 p-2"
+          onClick={handleInputButton}
+        >
+          Enviar
+        </button>
+      </div>
       <h1>Regular Expression</h1>
       {regexTranformComponent}
       <div className="w-screen h-screen">

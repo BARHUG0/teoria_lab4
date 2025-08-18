@@ -48,5 +48,5 @@ export function useRegexFetch(regex: string) {
     fetchRegex();
   }, [regex]);
 
-  return [regexResponse, setRegexResponse];
+  return regexResponse;
 }

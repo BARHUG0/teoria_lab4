@@ -50,6 +50,9 @@ RegexResponseDTO GetRegexTransformations(RegexRequestDTO regexRequest)
     string formatted = ShuntingYard.FormatRegex(regex);
     string postfix = ShuntingYard.InfixToPostfix(formatted);
     string simplifiedPostfix = ShuntingYard.SimplifyPostfix(postfix);
+    Console.WriteLine(formatted);
+    Console.WriteLine(postfix);
+    Console.WriteLine(simplifiedPostfix);
 
     ExpressionTree tree = BuildExpressionTree(simplifiedPostfix);
 

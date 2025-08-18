@@ -6,11 +6,11 @@ namespace teoria_lab4;
 
 public class ShuntingYard
 {
-    private static readonly char[] _allOperators = ['|', '?', '+', '*'];
+    private static readonly char[] _allOperators = ['|', '?', '+', '*', '&'];
 
     public static readonly char[] _simplifiedOperators = ['|', '*', '&'];
 
-    private static readonly char[] _binaryOperators = ['|'];
+    private static readonly char[] _binaryOperators = ['|', '&'];
 
     public static int GetOperatorArity(char o)
     {
@@ -55,14 +55,14 @@ public class ShuntingYard
 
                 if (c1 != '(' && c2 != ')' && !_allOperators.Contains(c2) && !_binaryOperators.Contains(c1))
                 {
-                    formatedRegex += '&';
+                    formatedRegex += "&";
                 }
             }
         }
 
         formatedRegex += regex[regex.Length - 1];
 
-        return formatedRegex;
+        return formatedRegex.Trim();
     }
 
     public static string InfixToPostfix(string regex)
