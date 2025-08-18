@@ -20,7 +20,7 @@ interface RegexResponse {
   edges: Edge[];
 }
 
-export function useRegexFetch(regex: string): RegexResponse | null {
+export function useRegexFetch(regex: string) {
   const [regexResponse, setRegexResponse] = useState<RegexResponse | null>(
     null,
   );
@@ -48,5 +48,5 @@ export function useRegexFetch(regex: string): RegexResponse | null {
     fetchRegex();
   }, [regex]);
 
-  return regexResponse;
+  return [regexResponse, setRegexResponse];
 }

@@ -47,11 +47,18 @@ const getLayoutedElements = (nodes, edges, options) => {
   };
 };
 
-const LayoutFlow = ({ initialNodes, initialEdges, direction, label }) => {
+const LayoutFlow = ({
+  nodes,
+  setNodes,
+  onNodesChange,
+  edges,
+  setEdges,
+  onEdgesChange,
+  direction,
+  label,
+}) => {
   const { fitView } = useReactFlow();
   const nodesInitialized = useNodesInitialized();
-  const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
-  const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
 
   const onLayout = useCallback(
     (direction) => {
@@ -96,17 +103,46 @@ const LayoutFlow = ({ initialNodes, initialEdges, direction, label }) => {
 };
 
 export default function () {
-  const regex = "(a|b*)";
-  const regexFetch = useRegexFetch(regex);
+  const regex = "(a?|b*)+";
+  const [regexResponse, setRegexResponse] = useRegexFetch(regex);
+  const [nodes, setNodes, onNodesChange] = useNodesState([]);
+  const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
 
-  const regexTranformComponent = !regexFetch ? (
+  useEffect(() => {
+    if (regexResponse) {
+      setEdges(
+        regexResponse.edges.map((edge) => {
+          return {
+            id: edge.id,
+            source: edge.source,
+            target: edge.target,
+            animated: false,
+          };
+        }),
+      );
+      setNodes(
+        regexResponse.nodes.map((node) => {
+          return {
+            id: node.id,
+            data: {
+              label: node.label,
+            },
+            type: "circularNode",
+            position: { x: 0, y: 0 },
+          };
+        }),
+      );
+    }
+  }, [regexResponse]);
+
+  const regexTranformComponent = !regexResponse ? (
     <p> Loading ...</p>
   ) : (
     <div>
-      <p>Original: {regexFetch.original}</p>
-      <p>Original: {regexFetch.formatted}</p>
-      <p>Original: {regexFetch.postfix}</p>
-      <p>Original: {regexFetch.simplifiedPostfix}</p>
+      <p>Original: {regexResponse.original}</p>
+      <p>Formatted: {regexResponse.formatted}</p>
+      <p>Postfix: {regexResponse.postfix}</p>
+      <p>Simplified Postfix: {regexResponse.simplifiedPostfix}</p>
     </div>
   );
 
@@ -115,29 +151,22 @@ export default function () {
       <h1>Regular Expression</h1>
       {regexTranformComponent}
       <div className="w-screen h-screen">
-        <div className="w-3/5 h-3/5 mx-auto">
+        <div className="w-4/5 h-4/5 mx-auto">
           <ReactFlowProvider>
             <LayoutFlow
               initialEdges={initialEdges}
-              initialNodes={initialNodes}
+              nodes={nodes}
+              setNodes={setNodes}
+              onNodesChange={onNodesChange}
+              edges={edges}
+              setEdges={setEdges}
+              onEdgesChange={onEdgesChange}
               direction="TB"
-              label="Expression Tree"
             />
           </ReactFlowProvider>
         </div>
       </div>
-      <div className="w-screen h-screen bg-blue-800">
-        <div className="w-3/5 h-3/5 mx-auto ">
-          <ReactFlowProvider>
-            <LayoutFlow
-              initialEdges={Array.from(initialEdges)}
-              initialNodes={Array.from(initialNodes)}
-              direction="LR"
-              label="Finite Non-Deterministic Automaton"
-            />
-          </ReactFlowProvider>
-        </div>
-      </div>
+      <div className="w-screen h-screen bg-blue-800"></div>
     </div>
   );
 }
